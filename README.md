@@ -38,17 +38,15 @@ The machine has only `cmd.exe` and the PowerShell 2.0 that ships with Windows 7,
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
     subgraph Office ["Office (on-site)"]
-        PC["Main workstation<br/>original files<br/><b>copy 1</b>"]
-        SRV["Windows 7 server<br/>local mirror<br/><b>copy 2</b>"]
+        direction TB
+        PC["<b>Main workstation</b><br/>original files · copy 1"]
+        SRV["<b>Windows 7 server</b><br/>local mirror · copy 2"]
+        PC -->|"Phase 1 · Robocopy over a direct 1 Gbps cable"| SRV
     end
-    Cloud["Any rclone backend<br/>encrypted + dated history<br/><b>copy 3 (off-site)</b>"]
-    Phone["Admin's phone<br/>(ntfy)"]
-
-    PC -->|"Phase 1: Robocopy<br/>direct 1 Gbps cable"| SRV
-    SRV -->|"Phase 2: rclone crypt<br/>over the Internet"| Cloud
-    SRV -.->|"one HTTPS POST"| Phone
+    SRV -->|"Phase 2 · rclone crypt over the Internet"| Cloud["<b>Any rclone backend</b><br/>encrypted + dated history · copy 3, off-site"]
+    SRV -.->|"one HTTPS POST"| Phone["<b>Admin's phone</b><br/>ntfy push alert"]
 ```
 
 Every night a scheduled task runs [`src/backup.bat`](src/backup.bat):
