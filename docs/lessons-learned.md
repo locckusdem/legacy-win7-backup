@@ -87,7 +87,31 @@ Sending a push notification only needs one HTTPS POST, but Windows 7 has no `cur
 
 `--max-time` matters too: a stuck notification should never keep a finished backup running.
 
-## 8. `cmd.exe` gotchas
+## 8. A self-contained `bin\` folder, pinned on purpose
+
+**Situation:** nothing could be installed or upgraded system-wide. Windows 7 has no package manager, its PowerShell is too old to help, and current releases of the tools no longer run on it.
+
+**Decision:** everything the script needs lives inside `C:\backups\bin\` and is called by full path, so the job never depends on `PATH`, on installers or on what Windows Update still supports:
+
+| File | Why this one |
+| :--- | :--- |
+| `rclone.exe` | A portable, **deliberately old** build: the last series compiled with a Go version that still runs on Windows 7. Newer releases simply fail to start |
+| `curl.exe` | A portable build, since Windows 7 ships without `curl` |
+| `curl-ca-bundle.crt` | Its own trusted root certificates, so HTTPS works without relying on Windows 7's outdated certificate store |
+
+The folder can be copied to another machine and the job runs the same way. Two habits come with it:
+
+- **Verify what you drop in.** Download only from the official project pages and compare the SHA-256 hash published with the release; Windows 7 can compute it without extra tools:
+
+  ```bat
+  certutil -hashfile C:\backups\bin\rclone.exe SHA256
+  ```
+
+- **Refresh the CA bundle now and then.** Root certificates expire and get replaced. If notifications suddenly fail with a certificate error while everything else works, a stale `curl-ca-bundle.crt` is the first suspect.
+
+The trade-off is explicit: pinned binaries stop receiving security fixes. That is acceptable for a job that only talks to two known endpoints, and it is one more reason to retire the machine when possible.
+
+## 9. `cmd.exe` gotchas
 
 - **Save the script as ANSI (or plain ASCII) with CRLF line endings.** UTF-8 with a BOM or Unix LF endings cause strange parsing errors. The repository enforces CRLF through `.gitattributes`.
 - **Do not use `::` comments inside parenthesized blocks** (`if (...)`, `for (...)`). `cmd.exe` parses `::` as a label, and inside a block that can break the whole block. Use `rem` there.

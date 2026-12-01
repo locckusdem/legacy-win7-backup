@@ -33,7 +33,7 @@ The machine has only `cmd.exe` and the PowerShell 2.0 that ships with Windows 7,
 | **Off-site copy** | `rclone sync` through a `crypt` remote: contents and names encrypted before upload, to **any** rclone backend |
 | **History** | Every file changed or deleted during a night's sync is kept under `history/YYYY-MM-DD/` |
 | **Alerts** | One push notification per run via [ntfy](https://ntfy.sh), with five clear outcomes |
-| **Runs on** | Windows 7 32-bit, `cmd.exe`, a portable `curl.exe` and a Windows 7-compatible `rclone.exe`. Nothing installed |
+| **Runs on** | Windows 7 32-bit and `cmd.exe`, with a self-contained `bin\` folder: a portable `curl.exe` with its own CA bundle and a deliberately pinned, Windows 7-compatible `rclone.exe`. Nothing installed ([why](docs/lessons-learned.md#8-a-self-contained-bin-folder-pinned-on-purpose)) |
 
 ## How it works
 
@@ -127,7 +127,7 @@ The reasoning behind each choice, including the approaches that failed first, is
 
 | Document | What it covers |
 | :--- | :--- |
-| [Lessons learned](docs/lessons-learned.md) | Why no ZIP, why no `/Z`, Robocopy exit codes, the `--min-age` trap, the dedicated cable, `cmd.exe` gotchas |
+| [Lessons learned](docs/lessons-learned.md) | Why no ZIP, why no `/Z`, Robocopy exit codes, the `--min-age` trap, the dedicated cable, the pinned `bin\` folder, `cmd.exe` gotchas |
 | [rclone crypt setup](docs/rclone-crypt.md) | Choosing a backend, creating the crypt remote, testing it, protecting `rclone.conf` |
 | [Alerts](docs/alerts.md) | What each of the five notifications means and what to do |
 | [Restore runbook](docs/restore.md) | Restoring one file, a previous version, or everything after a disaster |
